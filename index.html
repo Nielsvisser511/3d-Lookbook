@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Clothing Lookbook</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        
+        header {
+            padding: 20px 40px;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+        
+        nav a {
+            color: #888;
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: #e5e5e5;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+            min-height: calc(100vh - 81px);
+        }
+        
+        .viewer-container {
+            background: #111;
+            border-radius: 16px;
+            border: 1px solid #222;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            min-height: 600px;
+            --poster-color: transparent;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .section {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .section h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #e5e5e5;
+        }
+        
+        .garment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .garment-card {
+            background: #1a1a1a;
+            border: 2px solid #222;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .garment-card:hover {
+            border-color: #444;
+            transform: translateY(-2px);
+        }
+        
+        .garment-card.active {
+            border-color: #4ade80;
+            background: #1a2a1a;
+        }
+        
+        .garment-card img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #0a0a0a;
+        }
+        
+        .garment-card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #e5e5e5;
+        }
+        
+        .garment-card p {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        button {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #e5e5e5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        button:hover {
+            background: #222;
+            border-color: #444;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .variant-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .chip {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #e5e5e5;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .chip:hover {
+            background: #222;
+            border-color: #4ade80;
+        }
+        
+        .chip.active {
+            background: #4ade80;
+            border-color: #4ade80;
+            color: #000;
+        }
+        
+        .info-banner {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #2a3a5a;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #a8b2d1;
+        }
+        
+        .info-banner strong {
+            color: #4ade80;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .ar-button {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            color: #000;
+            font-weight: 600;
+            border: none;
+        }
+        
+        .ar-button:hover {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+            
+            model-viewer {
+                min-height: 500px;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            header {
+                padding: 16px 20px;
+            }
+            
+            header h1 {
+                font-size: 20px;
+            }
+            
+            nav a {
+                margin-left: 16px;
+                font-size: 13px;
+            }
+            
+            .container {
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .garment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>3D Lookbook</h1>
+        <nav>
+            <a href="index.html">3D View</a>
+            <a href="tryon.html">Virtual Try-On</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="viewer-container">
+            <model-viewer
+                id="viewer"
+                src="assets/models/placeholder1.glb"
+                alt="3D garment model"
+                camera-controls
+                touch-action="pan-y"
+                auto-rotate
+                rotation-per-second="30deg"
+                exposure="1.2"
+                shadow-intensity="0.3"
+                ar
+                ar-modes="webxr scene-viewer quick-look"
+                camera-orbit="0deg 75deg 2.5m"
+                min-camera-orbit="auto auto auto"
+                max-camera-orbit="auto auto auto">
+            </model-viewer>
+        </div>
+
+        <aside class="sidebar">
+            <div class="section">
+                <h2>📦 Collection</h2>
+                <div class="garment-grid" id="garmentGrid">
+                    <div class="garment-card active" data-model="assets/models/placeholder1.glb">
+                        <img src="assets/images/placeholder1.jpg" alt="Garment 1" onerror="this.style.display='none'">
+                        <h3>Look 1</h3>
+                        <p>Classic Style</p>
+                    </div>
+                    <div class="garment-card" data-model="assets/models/placeholder2.glb">
+                        <img src="assets/images/placeholder2.jpg" alt="Garment 2" onerror="this.style.display='none'">
+                        <h3>Look 2</h3>
+                        <p>Modern Fit</p>
+                    </div>
+                    <div class="garment-card" data-model="assets/models/placeholder3.glb">
+                        <img src="assets/images/placeholder3.jpg" alt="Garment 3" onerror="this.style.display='none'">
+                        <h3>Look 3</h3>
+                        <p>Streetwear</p>
+                    </div>
+                    <div class="garment-card" data-model="assets/models/placeholder4.glb">
+                        <img src="assets/images/placeholder4.jpg" alt="Garment 4" onerror="this.style.display='none'">
+                        <h3>Look 4</h3>
+                        <p>Athletic</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎮 Controls</h2>
+                <div class="controls">
+                    <button id="autoRotate">⏸ Pause Rotation</button>
+                    <button id="resetView">↺ Reset View</button>
+                    <button class="ar-button" id="arButton">📱 View in AR</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎨 Variants</h2>
+                <div class="variant-chips" id="variants">
+                    <span class="chip active">Default</span>
+                </div>
+            </div>
+
+            <div class="info-banner">
+                <strong>🚀 Getting Started</strong>
+                Replace placeholder models with your own 3D scans! Check the README for instructions on scanning your clothes with Luma AI or Polycam.
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const viewer = document.getElementById('viewer');
+        const garmentGrid = document.getElementById('garmentGrid');
+        const autoRotateBtn = document.getElementById('autoRotate');
+        const resetBtn = document.getElementById('resetView');
+        const arButton = document.getElementById('arButton');
+        const variantsContainer = document.getElementById('variants');
+
+        // Switch garments
+        garmentGrid.addEventListener('click', (e) => {
+            const card = e.target.closest('.garment-card');
+            if (!card) return;
+
+            const modelSrc = card.dataset.model;
+            viewer.src = modelSrc;
+
+            document.querySelectorAll('.garment-card').forEach(c => c.classList.remove('active'));
+            card.classList.add('active');
+        });
+
+        // Auto-rotate toggle
+        let isRotating = true;
+        autoRotateBtn.addEventListener('click', () => {
+            isRotating = !isRotating;
+            viewer.autoRotate = isRotating;
+            autoRotateBtn.textContent = isRotating ? '⏸ Pause Rotation' : '▶ Start Rotation';
+        });
+
+        // Reset view
+        resetBtn.addEventListener('click', () => {
+            viewer.resetTurntableRotation();
+            viewer.cameraOrbit = '0deg 75deg 2.5m';
+        });
+
+        // AR activation
+        arButton.addEventListener('click', () => {
+            viewer.activateAR();
+        });
+
+        // Load variants dynamically
+        async function updateVariants() {
+            await viewer.updateComplete;
+            const availableVariants = viewer.availableVariants || [];
+            
+            if (availableVariants.length === 0) {
+                variantsContainer.innerHTML = '<span class="chip active">Default</span>';
+                return;
+            }
+
+            variantsContainer.innerHTML = '';
+            
+            const defaultChip = document.createElement('span');
+            defaultChip.className = 'chip active';
+            defaultChip.textContent = 'Default';
+            defaultChip.addEventListener('click', () => {
+                viewer.variantName = null;
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                defaultChip.classList.add('active');
+            });
+            variantsContainer.appendChild(defaultChip);
+
+            availableVariants.forEach(variant => {
+                const chip = document.createElement('span');
+                chip.className = 'chip';
+                chip.textContent = variant;
+                chip.addEventListener('click', () => {
+                    viewer.variantName = variant;
+                    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                });
+                variantsContainer.appendChild(chip);
+            });
+        }
+
+        viewer.addEventListener('load', updateVariants);
+        updateVariants();
+    </script>
+</body>
+</html>
